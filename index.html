@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dick Nijhuis</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --card:      #22263a;
+      --accent:    #6c63ff;
+      --accent2:   #ff6584;
+      --text:      #e8eaf6;
+      --muted:     #8b91b5;
+      --border:    rgba(108,99,255,.25);
+      --radius:    14px;
+      --trans:     .35s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── HERO ───────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px 60px;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 20% 30%, rgba(108,99,255,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 70%, rgba(255,101,132,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .avatar-ring {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      padding: 3px;
+    }
+
+    @keyframes spin-ring {
+      to { transform: rotate(360deg); }
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      overflow: hidden;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .hero p.tagline {
+      color: var(--muted);
+      font-size: 1.05rem;
+      letter-spacing: .5px;
+      text-align: center;
+      max-width: 440px;
+    }
+
+    /* ── NAV ────────────────────────────────────────────── */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15,17,23,.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 14px 20px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 600;
+      padding: 10px 28px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: color var(--trans), background var(--trans);
+      letter-spacing: .3px;
+      outline: none;
+    }
+
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,.06); }
+
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #8b7fff);
+      box-shadow: 0 4px 20px rgba(108,99,255,.4);
+    }
+
+    /* ── CONTENT ────────────────────────────────────────── */
+    .content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 56px 24px 100px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fade-up .45s ease both;
+    }
+
+    .tab-panel.active { display: block; }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTION HEADER ─────────────────────────────────── */
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* ── CARDS ──────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+      transition: transform var(--trans), box-shadow var(--trans);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.4);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .company-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #8b7fff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card .meta {
+      font-size: .85rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card .period {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.65;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      background: rgba(108,99,255,.15);
+      border: 1px solid rgba(108,99,255,.3);
+      color: #a89fff;
+      font-size: .78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 50px;
+      letter-spacing: .3px;
+    }
+
+    /* ── TIMELINE LINE ──────────────────────────────────── */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      border-radius: 2px;
+    }
+
+    .timeline .card {
+      position: relative;
+    }
+
+    .timeline .card::before {
+      content: '';
+      position: absolute;
+      left: -34px;
+      top: 28px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.25);
+    }
+
+    /* ── CONTACT ────────────────────────────────────────── */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .contact-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: transform var(--trans), box-shadow var(--trans), border-color var(--trans);
+    }
+
+    .contact-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,.4);
+      border-color: var(--accent);
+    }
+
+    .contact-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .contact-item span.label {
+      font-size: .82rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+
+    .contact-item span.value {
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* ── FORM ───────────────────────────────────────────── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+    }
+
+    .form-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: .95rem;
+      font-family: inherit;
+      transition: border-color var(--trans), box-shadow var(--trans);
+      outline: none;
+      resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,.2);
+    }
+
+    .btn-send {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #8b7fff);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .4px;
+      transition: opacity var(--trans), transform var(--trans), box-shadow var(--trans);
+      box-shadow: 0 6px 24px rgba(108,99,255,.4);
+      margin-top: 8px;
+    }
+
+    .btn-send:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 10px 30px rgba(108,99,255,.5); }
+    .btn-send:active { transform: translateY(0); }
+
+    .toast {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(108,99,255,.2);
+      border: 1px solid rgba(108,99,255,.4);
+      color: #a89fff;
+      border-radius: 9px;
+      padding: 14px 18px;
+      font-size: .9rem;
+      font-weight: 600;
+      margin-top: 16px;
+      animation: fade-up .4s ease both;
+    }
+
+    .toast.show { display: flex; }
+
+    /* ── PERSONAL ───────────────────────────────────────── */
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .interest-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 18px;
+      text-align: center;
+      transition: transform var(--trans), box-shadow var(--trans);
+    }
+
+    .interest-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 36px rgba(0,0,0,.4);
+    }
+
+    .interest-card .emoji { font-size: 36px; margin-bottom: 12px; }
+    .interest-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: 6px; }
+    .interest-card p { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 480px) { .stats-row { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-card .label {
+      font-size: .8rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-top: 4px;
+    }
+
+    .quote-card {
+      background: linear-gradient(135deg, rgba(108,99,255,.12), rgba(255,101,132,.08));
+      border: 1px solid rgba(108,99,255,.25);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 28px;
+      font-size: 1.1rem;
+      font-style: italic;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .quote-card .author {
+      font-size: .85rem;
+      font-style: normal;
+      color: var(--muted);
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--muted);
+      font-size: .82rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer span { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="avatar-wrap">
+      <div class="avatar-ring">
+        <div class="avatar-inner"><img src="IMG_2415.jpg" alt="Dick Nijhuis" /></div>
+      </div>
+    </div>
+    <h1>Dick Nijhuis</h1>
+    <p class="tagline">Shaping brand relevance in the age of AI · Reddit · Ex Google, Amazon & Microsoft</p>
+  </header>
+
+  <!-- NAV -->
+  <div class="nav-wrap">
+    <nav>
+      <button class="tab-btn active" data-tab="experience">💼 Experience</button>
+      <button class="tab-btn" data-tab="personal">🙋 Personal</button>
+      <button class="tab-btn" data-tab="contact">✉️ Contact</button>
+    </nav>
+  </div>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- EXPERIENCE -->
+    <section class="tab-panel active" id="experience">
+      <h2 class="section-title">
+        <span class="icon">💼</span> Werkervaring
+      </h2>
+      <div class="timeline">
+
+        <!-- Reddit -->
+        <div class="card">
+          <div class="card-header">
+            <div class="company-logo" style="background: linear-gradient(135deg,#ff4500,#ff6534)">🤖</div>
+            <div>
+              <h3>Sr. Client Partner</h3>
+              <div class="meta">Reddit, Inc. · Fulltime · On-site</div>
+              <div class="period">Jun 2025 – Heden · Amsterdam</div>
+            </div>
+          </div>
+          <p>Shaping brand relevance in the age of AI — helping advertisers connect with Reddit's highly engaged communities through impactful advertising solutions.</p>
+          <div class="tags">
+            <span class="tag">Brand Strategy</span>
+            <span class="tag">AI Advertising</span>
+            <span class="tag">Client Partnership</span>
+          </div>
+        </div>
+
+        <!-- Microsoft – Regional Client Director -->
+        <div class="card">
+          <div class="card-header">
+            <div class="company-logo" style="background: linear-gradient(135deg,#00a4ef,#0078d4)">🪟</div>
+            <div>
+              <h3>Regional Client Director Northern Europe, Media & Ad Tech</h3>
+              <div class="meta">Microsoft · Fulltime · Hybrid</div>
+              <div class="period">Aug 2024 – Jun 2025 · 11 mnd · Amsterdam</div>
+            </div>
+          </div>
+          <p>Led the Northern European media & ad tech client director role, driving strategic partnerships and go-to-market execution across the region.</p>
+          <div class="tags">
+            <span class="tag">Media & Ad Tech</span>
+            <span class="tag">Northern Europe</span>
+            <span class="tag">Go-to-Market</span>
+          </div>
+        </div>
+
+        <!-- Microsoft – Client Partner -->
+        <div class="card">
+          <div class="card-header">
+            <div class="company-logo" style="background: linear-gradient(135deg,#00a4ef,#0078d4)">🪟</div>
+            <div>
+              <h3>Client Partner Northern Europe</h3>
+              <div class="meta">Microsoft · Fulltime</div>
+              <div class="period">Oct 2022 – Aug 2024 · 1 jr 11 mnd · Amsterdam</div>
+            </div>
+          </div>
+          <p>Strategized and executed go-to-market plans for Microsoft Audience Network's display, native & video advertising solutions. Served as strategic partner from pitch to client enablement, while fostering cross-regional collaboration and leading a high-performing virtual account team.</p>
+          <div class="tags">
+            <span class="tag">Product Strategy</span>
+            <span class="tag">Go-to-Market</span>
+            <span class="tag">Display & Video</span>
+            <span class="tag">Client Enablement</span>
+          </div>
+        </div>
+
+        <!-- Amazon -->
+        <div class="card">
+          <div class="card-header">
+            <div class="company-logo" style="background: linear-gradient(135deg,#ff9900,#ffb347)">📦</div>
+            <div>
+              <h3>Advertising Sales Manager</h3>
+              <div class="meta">Amazon · Fulltime</div>
+              <div class="period">May 2021 – Oct 2022 · 1 jr 6 mnd · Amsterdam</div>
+            </div>
+          </div>
+          <p>Launched the Amazon Ads business in the Netherlands by closing the first partnership agreements. Generated significant annual revenue (120% overachievement). Negotiated the first NL Joint Partner Agreement in Northern Europe with Disney, and created a strategic C-level workshop on the power of Gaming for Twitch.</p>
+          <div class="tags">
+            <span class="tag">Amazon Ads</span>
+            <span class="tag">Business Development</span>
+            <span class="tag">Partnerships</span>
+            <span class="tag">120% Quota</span>
+          </div>
+        </div>
+
+        <!-- Google – Sr. Account Manager -->
+        <div class="card">
+          <div class="card-header">
+            <div class="company-logo" style="background: linear-gradient(135deg,#4285f4,#34a853)">🔍</div>
+            <div>
+              <h3>Sr. Account Manager, Display & Video 360</h3>
+              <div class="meta">Google · Fulltime</div>
+              <div class="period">Apr 2019 – Apr 2021 · 2 jr 1 mnd · Dublin</div>
+            </div>
+          </div>
+          <p>Managed a portfolio of 10 enterprise accounts in NL generating $23M yearly with 17% YoY growth. Created a Partner Service Model for Google's Enterprise products (GMP) that reversed a -16% YoY revenue decline to +13% growth within 1 year — later scaled to EMEA. Also served as Global Account Executive for GSK, negotiating Google's Global Partnership.</p>
+          <div class="tags">
+            <span class="tag">DV360 / GMP</span>
+            <span class="tag">Enterprise Sales</span>
+            <span class="tag">$23M Portfolio</span>
+            <span class="tag">EMEA Scale</span>
+          </div>
+        </div>
+
+        <!-- Google – Account Manager -->
+        <div class="card">
+          <div class="card-header">
+            <div class="company-logo" style="background: linear-gradient(135deg,#4285f4,#34a853)">🔍</div>
+            <div>
+              <h3>Account Manager, Media Buying Solutions</h3>
+              <div class="meta">Google · Fulltime</div>
+              <div class="period">Jul 2017 – Apr 2019 · 1 jr 10 mnd · Dublin</div>
+            </div>
+          </div>
+          <p>Grew a book of 13 enterprise clients in NL by 15% YoY ($15M) while exceeding quota by 130%.</p>
+          <div class="tags">
+            <span class="tag">Media Buying</span>
+            <span class="tag">Enterprise Clients</span>
+            <span class="tag">130% Quota</span>
+          </div>
+        </div>
+
+        <!-- Igor Beuker -->
+        <div class="card">
+          <div class="card-header">
+            <div class="company-logo" style="background: linear-gradient(135deg,#a18cd1,#fbc2eb)">🎤</div>
+            <div>
+              <h3>Research Analyst</h3>
+              <div class="meta">Igor Beuker · Parttime</div>
+              <div class="period">Jun 2016 – Sep 2018 · 2 jr 4 mnd · Amsterdam</div>
+            </div>
+          </div>
+          <p>Worked as research analyst for Igor Beuker — global keynote speaker, host and trendwatcher. This role sharpened Dick's view on Marketing and Advertising trends, alongside his full-time position at SpotX.</p>
+          <div class="tags">
+            <span class="tag">Trendwatching</span>
+            <span class="tag">Marketing Research</span>
+            <span class="tag">Advertising</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PERSONAL -->
+    <section class="tab-panel" id="personal">
+      <h2 class="section-title">
+        <span class="icon">🙋</span> Over mij
+      </h2>
+
+      <div class="card" style="margin-bottom:32px">
+        <p style="font-size:1rem;line-height:1.75;color:var(--text)">
+          Hoi, ik ben Dick Nijhuis — een senior commercial leader met een passie voor advertising, media tech en de kruising van technologie en menselijk gedrag. Ik heb mijn carrière opgebouwd bij enkele van de meest invloedrijke techbedrijven ter wereld: Google, Amazon en Microsoft. Nu help ik bij Reddit merken te bouwen die écht relevant zijn in het AI-tijdperk. Ik ben gedreven door resultaten, nieuwsgierigheid en de overtuiging dat de beste partnerships groeien vanuit wederzijds begrip.
+        </p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="number">8+</div>
+          <div class="label">Jaar ervaring</div>
+        </div>
+        <div class="stat-card">
+          <div class="number">4</div>
+          <div class="label">Top Tech Bedrijven</div>
+        </div>
+        <div class="stat-card">
+          <div class="number">🌍</div>
+          <div class="label">Amsterdam</div>
+        </div>
+      </div>
+
+      <h2 class="section-title">
+        <span class="icon">❤️</span> Interesses
+      </h2>
+      <div class="interests-grid">
+        <div class="interest-card">
+          <div class="emoji">🤖</div>
+          <h4>AI & Tech</h4>
+          <p>De impact van AI op marketing en adverteren</p>
+        </div>
+        <div class="interest-card">
+          <div class="emoji">📈</div>
+          <h4>Brand Strategy</h4>
+          <p>Merken bouwen die relevant blijven in een snel veranderende wereld</p>
+        </div>
+        <div class="interest-card">
+          <div class="emoji">🎙️</div>
+          <h4>Trendwatching</h4>
+          <p>Marketing en advertising trends volgen en duiden</p>
+        </div>
+        <div class="interest-card">
+          <div class="emoji">✈️</div>
+          <h4>Reizen</h4>
+          <p>Werken en leven in Dublin en Amsterdam, altijd op zoek naar nieuwe perspectieven</p>
+        </div>
+        <div class="interest-card">
+          <div class="emoji">🤝</div>
+          <h4>Partnerships</h4>
+          <p>Strategische samenwerkingen smeden op C-level</p>
+        </div>
+        <div class="interest-card">
+          <div class="emoji">🎮</div>
+          <h4>Gaming & Media</h4>
+          <p>De kracht van gaming en community als advertentieplatform</p>
+        </div>
+      </div>
+
+      <div class="quote-card">
+        "Shaping brand relevance in the age of AI — het gaat niet om het bijhouden van technologie, maar om het begrijpen van mensen."
+        <div class="author">— Dick Nijhuis</div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="tab-panel" id="contact">
+      <h2 class="section-title">
+        <span class="icon">✉️</span> Contact
+      </h2>
+
+      <div class="contact-grid">
+        <a class="contact-item" href="https://www.linkedin.com/in/dick-nijhuis-bba2091b/" target="_blank">
+          <div class="contact-icon" style="background:linear-gradient(135deg,#0077b5,#00a0dc)">💼</div>
+          <span class="label">LinkedIn</span>
+          <span class="value">Dick Nijhuis</span>
+        </a>
+        <a class="contact-item" href="#">
+          <div class="contact-icon" style="background:linear-gradient(135deg,#ff4500,#ff6534)">🤖</div>
+          <span class="label">Bedrijf</span>
+          <span class="value">Reddit, Inc.</span>
+        </a>
+        <a class="contact-item" href="#">
+          <div class="contact-icon" style="background:linear-gradient(135deg,#f7971e,#ffd200)">📍</div>
+          <span class="label">Locatie</span>
+          <span class="value">Amsterdam, Nederland</span>
+        </a>
+      </div>
+
+      <div class="form-card">
+        <h3>Stuur een bericht</h3>
+        <form id="contactForm" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Naam</label>
+              <input type="text" placeholder="Jouw naam" required />
+            </div>
+            <div class="form-group">
+              <label>E-mailadres</label>
+              <input type="email" placeholder="jouw@email.nl" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Onderwerp</label>
+            <input type="text" placeholder="Waarover wil je contact?" required />
+          </div>
+          <div class="form-group">
+            <label>Bericht</label>
+            <textarea rows="5" placeholder="Schrijf hier je bericht..." required></textarea>
+          </div>
+          <button type="submit" class="btn-send">Verstuur bericht →</button>
+          <div class="toast" id="toast">✅ Bericht verstuurd! Ik neem zo snel mogelijk contact met je op.</div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Gemaakt met <span>♥</span> door Dick Nijhuis · 2025
+  </footer>
+
+  <script>
+    // Tab switching
+    const buttons = document.querySelectorAll('.tab-btn');
+    const panels  = document.querySelectorAll('.tab-panel');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+
+        buttons.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        document.getElementById(target).classList.add('active');
+
+        // Re-trigger animation
+        const panel = document.getElementById(target);
+        panel.style.animation = 'none';
+        panel.offsetHeight; // reflow
+        panel.style.animation = '';
+      });
+    });
+
+    // Contact form
+    function handleSubmit(e) {
+      e.preventDefault();
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      e.target.reset();
+      setTimeout(() => toast.classList.remove('show'), 5000);
+    }
+  </script>
+</body>
+</html>
